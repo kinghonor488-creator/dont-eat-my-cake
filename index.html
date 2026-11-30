@@ -783,8 +783,8 @@ body{margin:0}
 (() => {
 'use strict';
 const W = 920, H = 500, LX = 110, TOP = 40, CW = 80, CH = 90, ROWS = 5, COLS = 9, MAX_SLOTS = 6, INTRO = 2.4;
-// 版本号：打包时 build.py 会把 2026.11.29-2125·f7f1e9 换成真实版本（日期 + 内容指纹）
-const BUILD = '2026.11.29-2125·f7f1e9';
+// 版本号：打包时 build.py 会把 2026.11.30-0330·e6e26f 换成真实版本（日期 + 内容指纹）
+const BUILD = '2026.11.30-0330·e6e26f';
 const BUILD_LABEL = BUILD.startsWith('__') ? '开发版' : BUILD;
 const FONT = '"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB",sans-serif';
 const cv = document.getElementById('game');
@@ -847,6 +847,12 @@ const PLANTS = {
                   stat: '每 1.8 秒滚出 1 颗珍珠（50）· 从砧板底下钻过去 · 打得到地下的地鼠团子', lore: '原创小伙伴。吸管一嘬，珍珠就咕噜咕噜滚出去。' },
   cookiecutter: { name: '饼干模具',   cost: 200, cd: 7.5, hp: 300,  desc: '咔嚓一下从团子身上印走一块，越胖的团子掉得越多', original: true,
                   stat: '每 3.5 秒 · 前方 4 格内最近的一只 · 扣掉它当前血量和护甲的 18%（至少 60）· 无视砧板', lore: '原创小伙伴。爱心形状的饼干模具，按下去就是一块。' },
+  candle:       { name: '生日蜡烛',   cost: 125, cd: 15,  hp: 300,  desc: '让周围 8 格的小伙伴出手和产方糖快 25%，还能照出附近隐身的团子', original: true,
+                  stat: '周围 8 格的小伙伴出手、产方糖快 25% · 照亮自己这一行和上下两行，躲猫猫团子藏不住', lore: '原创小伙伴。插在纸杯蛋糕上的生日蜡烛，大家围着它都特别有干劲。' },
+  jamsling:     { name: '果酱弹弓',   cost: 150, cd: 7.5, hp: 300,  desc: '弹出果酱，沾上果酱的团子会多受 30% 伤害', original: true,
+                  stat: '每 2 秒弹 1 团果酱（40）· 沾上果酱 4 秒：受到的所有伤害 +30%，走路慢一点', lore: '原创小伙伴。蓝莓果酱罐上绑了一把小弹弓，啪嗒一下糊团子一脸。' },
+  forktrap:     { name: '蛋糕叉',     cost: 100, cd: 10,  hp: 300,  desc: '插在地上，踩上来的团子每秒被扎一下；推车团子开上来直接爆胎', original: true,
+                  stat: '每秒扎一下（60）· 团子不会啃它 · 推车团子开上来直接被喂饱，蛋糕叉也会用掉', lore: '原创小伙伴。三把小叉子齿朝上埋在地里，谁踩谁跳脚。' },
   // —— 甜甜圈保龄球专用 ——
   bowlnut:      { name: '甜甜圈',     cost: 0,   cd: 0,   hp: 300,  desc: '滚出去撞团子，撞到后弹到隔壁行', special: true },
   bombnut:      { name: '跳跳糖甜甜圈', cost: 0, cd: 0,   hp: 300,  desc: '滚出去撞到团子就炸开', special: true },
@@ -855,14 +861,14 @@ const PLANTS = {
 };
 const PLANT_ORDER = Object.keys(PLANTS).filter(k => !PLANTS[k].box && !PLANTS[k].special);
 // 不会被吃、团子直接走过去的地面小伙伴（第一版暂时没有）
-const GROUND = new Set(['taffytrap']);
+const GROUND = new Set(['taffytrap', 'forktrap']);
 const BASE_PLANTS = ['peaflower', 'firepea', 'peanut', 'twinpop'];
 const NUTS = new Set(['peanut', 'cherrynut', 'torchnut', 'frostnut', 'magnetnut', 'marshmallow']);
 const DMG_MUL = 2; // 所有小伙伴伤害的倍率（图鉴里的数字已按倍率写好）
 // 甜品盲盒：稀有度和开盒概率；weights 是同一稀有度里各小伙伴的权重
 const RARITY = {
-  common:    { name: '普通', color: '#fff3d1', plants: ['peaflower', 'icemine', 'peanut', 'shieldleaf', 'twinpop', 'taffytrap', 'fortunecookie'], weights: [40, 22, 26, 12, 18, 12, 14] },
-  rare:      { name: '稀有', color: '#7fd3ff', plants: ['cherrynut', 'cherrypepper', 'chompsquash', 'beeflower', 'torchnut', 'frostnut', 'magnetnut', 'gatlingpea', 'peppershaker', 'marshmallow', 'bubbletea'], weights: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  common:    { name: '普通', color: '#fff3d1', plants: ['peaflower', 'icemine', 'peanut', 'shieldleaf', 'twinpop', 'taffytrap', 'fortunecookie', 'forktrap'], weights: [40, 22, 26, 12, 18, 12, 14, 12] },
+  rare:      { name: '稀有', color: '#7fd3ff', plants: ['cherrynut', 'cherrypepper', 'chompsquash', 'beeflower', 'torchnut', 'frostnut', 'magnetnut', 'gatlingpea', 'peppershaker', 'marshmallow', 'bubbletea', 'candle', 'jamsling'], weights: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   epic:      { name: '史诗', color: '#d79bff', plants: ['firepea', 'snowrepeater', 'lightningvine', 'icemelon', 'chocolava', 'cookiecutter'], weights: [1, 1, 1, 1, 1, 1] },
   legendary: { name: '传说', color: '#ffb12b', plants: ['clockflower', 'mortar', 'laserbean'], weights: [1, 1, 1] },
 };
@@ -913,7 +919,16 @@ Object.assign(ZDEF, {
   frosty: { name: '冻冻团子',   hp: 400, armor: 0, armorType: null, speed: 14, cost: 4,
             lore: '浑身冒冷气，啃到哪个小伙伴就把它冻住，冻住的小伙伴会停工。它很怕烫，灼伤和熔岩对它伤害翻倍。' },
 });
+Object.assign(ZDEF, {
+  umbrella: { name: '雨伞团子',   hp: 270, armor: 0, armorType: null, speed: 15, cost: 4,
+              lore: '撑着一把条纹小伞，从天上掉下来的攻击（冰沙、奶油弹、小蜜蜂、饼干模具）全被伞挡住。伞被打坏以前，要用直着打的小伙伴对付它。' },
+  glutton:  { name: '大胃王团子', hp: 650, armor: 0, armorType: null, speed: 11, cost: 5,
+              lore: '围着小餐巾，饭量是别的团子的三倍，啃小伙伴特别快。别让它碰到你的主力。' },
+  bun:      { name: '热包子团子', hp: 500, armor: 0, armorType: null, speed: 15, cost: 4,
+              lore: '刚出笼的包子，一直冒着热气，冰冻和减速对它都没用。' },
+});
 const NEW_Z = ['thief', 'jelly', 'frosty'];
+const NEW_Z2 = ['umbrella', 'glutton', 'bun'];
 const ZOMBIE_ORDER = Object.keys(ZDEF);
 // 团子的颜色、头顶标记、特点和克制它的小伙伴（关卡情报、图鉴、出场提示都用这份）
 const ZINFO = {
@@ -924,17 +939,20 @@ const ZINFO = {
   shield:  { color: '#f7ecd9', badge: '盾', badgeColor: '#c98a4a', trait: '砧板挡住正面射来的糖豆', counters: ['bubbletea', 'laserbean', 'magnetnut', 'beeflower', 'mortar', 'chompsquash', 'cherrypepper'] },
   pole:     { color: '#e6f4ff', badge: '跳', badgeColor: '#5fb3e8', trait: '撑筷子跳过第一个小伙伴，跳不过防守墙', counters: ['marshmallow', 'peanut', 'cherrynut', 'torchnut', 'frostnut', 'magnetnut'] },
   football: { color: '#ffe0d1', badge: '快', badgeColor: '#ff7a59', trait: '戴头盔狂奔，又硬又快', counters: ['icemine', 'snowrepeater', 'magnetnut', 'clockflower', 'laserbean'] },
-  zomboni:  { color: '#e2f3e8', badge: '碾', badgeColor: '#4fae8a', trait: '碾碎普通小伙伴，撞上防守墙会停下', counters: ['marshmallow', 'cookiecutter', 'peanut', 'cherrynut', 'chompsquash', 'icemine', 'laserbean'] },
+  zomboni:  { color: '#e2f3e8', badge: '碾', badgeColor: '#4fae8a', trait: '碾碎普通小伙伴，撞上防守墙会停下', counters: ['forktrap', 'marshmallow', 'cookiecutter', 'peanut', 'cherrynut', 'chompsquash', 'icemine', 'laserbean'] },
   digger:   { color: '#f5e6d3', badge: '钻', badgeColor: '#a8673a', trait: '第 15 波以后才出现，钻到最左边再掉头，从背后啃小伙伴', counters: ['bubbletea', 'twinpop', 'beeflower', 'lightningvine', 'mortar'] },
   dancer:   { color: '#f3e3ff', badge: '舞', badgeColor: '#b69cf0', trait: '一进场就召唤 4 个伴舞', counters: ['cherrypepper', 'icemelon', 'gatlingpea', 'mortar'] },
   garg:     { color: '#f3d2a2', badge: '巨', badgeColor: '#c2601e', trait: '超耐打，每锤很重，防守墙能扛五六下，半血扔小团子', counters: ['cookiecutter', 'icemine', 'chompsquash', 'clockflower', 'laserbean', 'cherrypepper'] },
   imp:      { color: '#fff6ee', badge: null, trait: '面包熊扔出来的小团子，跑得很快', counters: ['gatlingpea', 'twinpop', 'beeflower'] },
-  hide:     { color: '#efeaff', badge: '隐', badgeColor: '#9a8cff', trait: '隐身瞄不到；啃小伙伴 2.5 秒或走到餐桌中间就现身；炸弹类照样能炸到', counters: ['cherrypepper', 'chocolava', 'taffytrap', 'cherrynut', 'chompsquash'] },
+  hide:     { color: '#efeaff', badge: '隐', badgeColor: '#9a8cff', trait: '隐身瞄不到；啃小伙伴 2.5 秒或走到餐桌中间就现身；炸弹类照样能炸到', counters: ['candle', 'cherrypepper', 'chocolava', 'taffytrap', 'cherrynut', 'chompsquash'] },
   mochi2:   { color: '#fffaf4', badge: '裂', badgeColor: '#ff8fb5', trait: '喂饱后分裂成两个小大福', counters: ['peppershaker', 'gatlingpea', 'icemelon', 'chocolava'] },
   mini:     { color: '#fffaf4', badge: null, trait: '分裂出来的小大福，跑得快', counters: ['gatlingpea', 'peppershaker', 'twinpop'] },
   nurse:    { color: '#ffeef3', badge: '医', badgeColor: '#ff6b8a', trait: '每秒给身边的团子回血，要优先打', counters: ['laserbean', 'lightningvine', 'mortar', 'beeflower'] },
   thief:    { color: '#f6efe2', badge: '偷', badgeColor: '#8a6ad0', trait: '每 6 秒偷走 25 方糖；喂饱它，偷的方糖会掉出来', counters: ['laserbean', 'mortar', 'lightningvine', 'cookiecutter'] },
   jelly:    { color: '#c8f2dc', badge: '弹', badgeColor: '#4fbf8f', trait: '软弹弹，直线射来的糖豆伤害减半', counters: ['cookiecutter', 'icemelon', 'laserbean', 'cherrypepper', 'chocolava'] },
+  umbrella: { color: '#fff0f6', badge: '伞', badgeColor: '#ff8fb5', trait: '雨伞挡住从天上来的攻击（投掷、奶油弹、小蜜蜂、饼干模具），伞坏了才怕', counters: ['gatlingpea', 'firepea', 'laserbean', 'lightningvine', 'jamsling'] },
+  glutton:  { color: '#ffe9d6', badge: '馋', badgeColor: '#ff9e3d', trait: '啃小伙伴的速度是别的团子的 3 倍', counters: ['cherrynut', 'chompsquash', 'taffytrap', 'forktrap', 'peppershaker'] },
+  bun:      { color: '#fffaf2', badge: '热', badgeColor: '#ffb347', trait: '热乎乎的，不怕冰冻和减速', counters: ['jamsling', 'firepea', 'torchnut', 'laserbean', 'cookiecutter'] },
   frosty:   { color: '#e3f4ff', badge: '冻', badgeColor: '#5fb3e8', trait: '啃到的小伙伴会被冻住停工；怕烫，灼伤和熔岩伤害翻倍', counters: ['torchnut', 'chocolava', 'cherrypepper', 'marshmallow'] },
   balloon: { color: '#fff4c2', badge: '飞', badgeColor: '#ff9e3d', trait: '飘在空中，直射的糖豆打不到', counters: ['beeflower', 'lightningvine', 'mortar', 'icemelon', 'chompsquash'] },
 };
@@ -949,7 +967,7 @@ const ROLES = {
 const ROLE_OF = { peaflower: 'eco', firepea: 'atk', snowrepeater: 'atk', beeflower: 'atk', peanut: 'def', cherrynut: 'def', torchnut: 'def', frostnut: 'def',
   icemine: 'boom', chompsquash: 'boom', cherrypepper: 'boom', clockflower: 'sup',
   twinpop: 'atk', gatlingpea: 'atk', icemelon: 'atk', lightningvine: 'atk', mortar: 'atk', laserbean: 'atk', magnetnut: 'sup', shieldleaf: 'sup',
-  peppershaker: 'atk', taffytrap: 'sup', fortunecookie: 'eco', chocolava: 'boom', marshmallow: 'def', bubbletea: 'atk', cookiecutter: 'atk' };
+  peppershaker: 'atk', taffytrap: 'sup', fortunecookie: 'eco', chocolava: 'boom', marshmallow: 'def', bubbletea: 'atk', cookiecutter: 'atk', candle: 'sup', jamsling: 'atk', forktrap: 'sup' };
 const P5 = ['normal', 'cone', 'bucket', 'shield', 'balloon'];
 const ALL_POOL = [...P5, 'pole', 'football', 'zomboni', 'digger', 'dancer', 'garg', 'hide', 'mochi2', 'nurse'];
 // 金属护甲：第一版暂时没有会吸护甲的小伙伴
@@ -1029,6 +1047,8 @@ for (let c = 2; c <= 4; c++) for (let j = 1; j <= 20; j++) {
   // 新团子：第 2 章起偷糖团子，第 3 章起果冻团子，第 4 章起冻冻团子（本章新来的从第 3 关开始出现）
   const newZ = NEW_Z.slice(0, c - 1).filter((zt, m) => m < c - 2 || j >= 3);
   pool.push(...newZ.filter(zt => !pool.includes(zt)));
+  // 第二批新团子：第 2 章第 11 关起雨伞团子，第 3 章起大胃王团子，第 4 章起热包子团子
+  pool.push(...NEW_Z2.slice(0, c - 1).filter((zt, m) => (m < c - 2 || j >= 11) && !pool.includes(zt)));
   const night = c === 2 || (c === 3 && j >= 16);
   const L = {
     id: `${c}-${j}`, name: CH_NAMES[c][j - 1], chapter: c, pool, waves, flags,
@@ -1039,6 +1059,7 @@ for (let c = 2; c <= 4; c++) for (let j = 1; j <= 20; j++) {
     give: j === 20 ? { goldPick: 1, gems: 50 } : j === 10 ? { flashPick: 1, coins: 300 } : j % 5 === 0 ? { ticket: 3, coins: 200 } : { coins: 150 },
   };
   if (j === 5) L.reward = { 2: 'marshmallow', 3: 'bubbletea', 4: 'cookiecutter' }[c];
+  if (j === 15) L.reward = { 2: 'candle', 3: 'jamsling', 4: 'forktrap' }[c];
   if (j === 7 && c >= 3) { L.conveyor = { items: MINIGAMES[1].cfg.conveyor.items, interval: 3.2 }; L.night = false; L.startSun = 0; }
   LEVELS.push(L);
 }
@@ -1186,6 +1207,12 @@ const SCENES = {
               bg: '#d9b79a', side: ['#fff4ea', '#f6e3d2'], tiles: ['#fbf1e6', '#ead3bd'], line: 'rgba(150,100,60,.22)', door: ['#fde8ef', '#f8d5e2'], edge: '#c99a74', floor: '#a8764e', deco: 'sprinkles', decoColor: '' },
   sakura:   { name: '樱花和果子', desc: '限定餐桌：樱花花瓣会一直慢慢飘落', price: { gems: 300 },
               bg: '#f6cfdc', side: ['#fff7fa', '#ffeef4'], tiles: ['#fffafc', '#ffe3ec'], line: 'rgba(240,140,170,.2)', door: ['#eaf7ee', '#d8f0df'], edge: '#f4b3c8', floor: '#e2a3b6', deco: 'petals', decoColor: '#ffb0c8' },
+  seasalt:  { name: '海盐冰淇淋', desc: '浅蓝格子，小浪花一圈圈荡开', price: { coins: 3000 },
+              bg: '#cfe6f5', side: ['#f4fbff', '#e6f4fd'], tiles: ['#f7fcff', '#d6ecfa'], line: 'rgba(90,160,210,.22)', door: ['#fff1e6', '#ffe4d1'], edge: '#a9d2ee', floor: '#9fc6e0', deco: 'waves', decoColor: 'rgba(110,180,230,.45)' },
+  matcha:   { name: '抹茶团子铺', desc: '抹茶和米白的格子，茶叶轻轻飘下来', price: { gems: 150 },
+              bg: '#d6e6c2', side: ['#fbfdf3', '#f0f6e2'], tiles: ['#fbfdf4', '#dcebc6'], line: 'rgba(120,160,80,.22)', door: ['#fff0f4', '#ffe2ea'], edge: '#b8d49a', floor: '#a9c48c', deco: 'leaves', decoColor: '#9cc46e' },
+  cotton:   { name: '棉花糖云朵', desc: '限定餐桌：淡蓝和奶白的格子，棉花糖云慢慢飘过', price: { gems: 250 },
+              bg: '#dcd6f7', side: ['#fbf8ff', '#f1ecff'], tiles: ['#fdfbff', '#e4ecff'], line: 'rgba(150,140,230,.2)', door: ['#fff3f7', '#ffe6ef'], edge: '#c9c2f2', floor: '#b8b0e6', deco: 'clouds', decoColor: 'rgba(255,255,255,.9)' },
 };
 const SCENE_ORDER = Object.keys(SCENES);
 // ↑↑ 礼包和场景数值结束 ↑↑
@@ -1639,6 +1666,7 @@ function spawnZombie(type, atRow, atX) {
     dead: false, deadT: 0, burnt: false, ashed: false, armOff: false, headOff: false,
     garlicT: 0, rowShift: 0, maxHp: d.hp * hm,
     shield: (d.shield || 0) * hm, maxShield: (d.shield || 0) * hm, fly: !!d.fly, stop: 0, bounce: 0, smashT: 0, thrown: false, landT: 0,
+    umb: type === 'umbrella' ? 500 * hm : 0,
     under: type === 'digger', summonT: type === 'dancer' ? 1.5 : 0, hitJ: 0,
   });
   if (!S.demo && ZINFO[type] && type !== 'normal' && !S.metTypes[type]) {
@@ -1797,6 +1825,19 @@ function hurtZombie(z, dmg, opt = {}) {
     if (Math.random() < 0.15) floatText(z.x, zombieY(z) - 80, '弹开了～', '#8fe0bf', 14);
   }
   if (z.type === 'frosty' && (opt.burn || opt.dot || opt.hot || src === 'chocolava')) dmg *= 2;
+  if (z.jamT > 0) dmg *= 1.3;
+  if (z.umb > 0 && opt.lob) {
+    // 雨伞团子：天上来的攻击打在伞上
+    z.umb -= dmg; z.flash = 0.06;
+    if (src) (z.hitBy || (z.hitBy = new Set())).add(src);
+    if (z.umb <= 0) {
+      z.umb = 0;
+      floatText(z.x, zombieY(z) - 110, '伞坏了！', '#ff8fb5', 18);
+      for (let i = 0; i < 10; i++) part({ x: z.x, y: zombieY(z) - 90, vx: rnd(-160, 160), vy: rnd(-200, -40), grav: 400, life: 0.7, size: rnd(3, 5), color: i % 2 ? '#ff9ec0' : '#fffaf6', shape: 'rect', vr: 10 });
+      sfx('pop');
+    } else if (Math.random() < 0.3) floatText(z.x, zombieY(z) - 110, '伞挡住了', '#ffb3c7', 14);
+    return false;
+  }
   if (src) (z.hitBy || (z.hitBy = new Set())).add(src);
   const y = cellCY(z.row) + 32;
   if (z.fly) {
@@ -2120,6 +2161,14 @@ function update(dt) {
 
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (S.craters[r][c] > 0) S.craters[r][c] = Math.max(0, S.craters[r][c] - dt);
 
+  // 生日蜡烛：周围 8 格加速，照亮上下三行
+  S.candleSet = null; S.litRows = null;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const q = S.plants[r][c];
+    if (!q || q.type !== 'candle' || q.iced > 0) continue;
+    S.candleSet = S.candleSet || new Set(); S.litRows = S.litRows || new Set();
+    for (let dr = -1; dr <= 1; dr++) { if (r + dr >= 0 && r + dr < ROWS) S.litRows.add(r + dr); for (let dc = -1; dc <= 1; dc++) if ((dr || dc) && r + dr >= 0 && r + dr < ROWS && c + dc >= 0 && c + dc < COLS) S.candleSet.add((r + dr) * COLS + c + dc); }
+  }
   // 小伙伴
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const p = S.plants[r][c];
@@ -2128,6 +2177,10 @@ function update(dt) {
     const px = cellCX(c), py = cellCY(r);
     p.age += dt; p.hurt = Math.max(0, p.hurt - dt); p.recoil = Math.max(0, p.recoil - dt);
     // 被冻冻团子冻住：停工
+    if (S.candleSet && S.candleSet.has(r * COLS + c) && !(p.iced > 0)) {
+      p.shootT -= dt * 0.25; p.sunT -= dt * 0.25;
+      if (Math.random() < dt * 1.2) part({ x: px + rnd(-20, 20), y: py + rnd(-36, 6), vx: 0, vy: -22, grav: 0, life: 0.6, size: rnd(2, 3.2), color: '#ffd56a', shape: 'sparkle', vr: 4 });
+    }
     if (p.iced > 0) { p.iced -= dt; if (Math.random() < dt * 5) part({ x: px + rnd(-20, 20), y: py + rnd(-40, 10), vx: 0, vy: -20, grav: 0, life: 0.6, size: rnd(2, 3.5), color: '#ffffff', shape: 'sparkle' }); continue; }
     if (p.tier && Math.random() < dt * 1.3) part({ x: px + rnd(-24, 24), y: py + rnd(-36, 16), vx: 0, vy: -26, grav: 0, life: 0.8, size: rnd(2.5, 4.5), color: p.tier === 'gold' ? (Math.random() < 0.5 ? '#ffd56a' : '#fff3c4') : RAINBOW[Math.floor(Math.random() * 6)], shape: 'sparkle', vr: 4 });
     switch (p.type) {
@@ -2299,6 +2352,37 @@ function update(dt) {
         }
         break;
       }
+      case 'jamsling':
+        // 果酱弹弓：沾上果酱的团子多受 30% 伤害
+        p.shootT -= dt;
+        if (p.shootT <= 0 && zombieAhead(r, px)) {
+          p.shootT = 2; p.recoil = 0.25;
+          S.peas.push({ src: CUR_SRC, row: r, x: px + 22, y: py - 18, kind: 'jam', dmg: 20 });
+          muzzle(px + 26, py - 18, '#8a6ad0');
+          sfx('shoot');
+        }
+        break;
+      case 'forktrap':
+        // 蛋糕叉：踩上来每秒扎一下；推车团子直接爆胎
+        for (const z of S.zombies) {
+          if (z.row !== r || z.dead || z.fly || z.under || Math.abs(z.x - px) > 30) continue;
+          if (z.type === 'zomboni') {
+            hurtZombie(z, 99999);
+            floatText(px, py - 50, '爆胎啦！', '#ff8a5c', 22);
+            for (let i = 0; i < 14; i++) part({ x: px, y: py + 20, vx: rnd(-200, 200), vy: rnd(-260, -60), grav: 500, life: 0.6, size: rnd(2, 4), color: i % 2 ? '#c9d6e3' : '#5a6f83', shape: 'rect', vr: 10 });
+            S.shake = Math.max(S.shake, 5); sfx('boom');
+            killPlant(r, c);
+            break;
+          }
+          z.forkT = (z.forkT || 0) - dt;
+          if (z.forkT <= 0) {
+            z.forkT = 1; p.recoil = 0.2;
+            hurtZombie(z, 30);
+            for (let i = 0; i < 4; i++) part({ x: z.x + rnd(-8, 8), y: py + 18, vx: rnd(-60, 60), vy: rnd(-160, -60), grav: 400, life: 0.35, size: rnd(2, 3), color: '#c9d6e3', shape: 'sparkle' });
+            if (Math.random() < 0.3) floatText(z.x, zombieY(z) - 70, '哎哟！', '#c9d6e3', 14);
+          }
+        }
+        break;
       case 'cookiecutter': {
         // 饼干模具：前方 4 格内最近的团子，扣掉当前血量 + 护甲的 18%
         p.shootT -= dt;
@@ -2307,7 +2391,7 @@ function update(dt) {
           for (const z of S.zombies) if (z.row === r && !z.dead && !z.fly && !z.under && !z.hid && z.x > px - 10 && z.x < Math.min(VIS_X, px + CW * 4) && (!tgt || z.x < tgt.x)) tgt = z;
           if (tgt) {
             p.shootT = 3.5; p.recoil = 0.45;
-            hurtZombie(tgt, Math.max(30, (tgt.hp + tgt.armor) * 0.09));
+            hurtZombie(tgt, Math.max(30, (tgt.hp + tgt.armor) * 0.09), { lob: true });
             tgt.hitJ = 0.2;
             S.fx.push({ type: 'stamp', x: tgt.x, y: zombieY(tgt) - 30, t: 0, dur: 0.45 });
             for (let i = 0; i < 10; i++) part({ x: tgt.x + rnd(-14, 14), y: zombieY(tgt) - 30, vx: rnd(-160, 160), vy: rnd(-200, -40), grav: 500, life: 0.5, size: rnd(2.5, 4.5), color: i % 2 ? '#f2c98a' : '#ff9ec0', shape: 'rect', vr: 8 });
@@ -2537,12 +2621,18 @@ function update(dt) {
     if (z.rowShift) z.rowShift = Math.sign(z.rowShift) * Math.max(0, Math.abs(z.rowShift) - 150 * dt);
     z.hitJ = Math.max(0, z.hitJ - dt);
     z.stuckCd = Math.max(0, (z.stuckCd || 0) - dt);
+    if (z.jamT > 0) z.jamT -= dt;
+    if (z.type === 'bun' && (z.frozen > 0 || z.slow > 0)) {
+      // 热包子：不怕冰冻和减速
+      z.frozen = 0; z.slow = 0;
+      if (!(z.steamMsg > S.t)) { z.steamMsg = S.t + 4; floatText(z.x, zombieY(z) - 80, '热乎乎，冻不住！', '#ffb347', 15); }
+    }
     if (z.type === 'hide') {
       const was = z.hid;
       // 隐身：啃小伙伴累计 2.5 秒就现身；走到餐桌中间也会现身。现身后不再隐身
       if (z.eating) z.eatT = (z.eatT || 0) + dt;
       if ((z.eatT || 0) >= 2.5 || z.x <= LX + CW * 5) z.shown = true;
-      z.hid = !z.shown;
+      z.hid = !z.shown && !(S.litRows && S.litRows.has(z.row));
       if (was && !z.hid) {
         floatText(z.x, zombieY(z) - 70, '被发现了！', '#d7c8ff', 18);
         for (let i = 0; i < 10; i++) part({ x: z.x, y: zombieY(z) - 30, vx: rnd(-120, 120), vy: rnd(-160, 0), grav: 120, life: 0.5, size: rnd(3, 5), color: '#d7c8ff', shape: 'sparkle' });
@@ -2681,7 +2771,7 @@ function update(dt) {
         if (Math.random() < dt * 10) part({ x: z.x - 24, y: zombieY(z) - 30, vx: rnd(-90, -40), vy: rnd(-20, 20), grav: 0, life: 0.4, size: rnd(2, 4), color: '#bfe9ff' });
       }
       z.eating = true;
-      tg.p.hp -= 100 * dt * k; tg.p.hurt = 0.1;
+      tg.p.hp -= 100 * dt * k * (z.type === 'glutton' ? 3 : 1); tg.p.hurt = 0.1;
       z.chompT -= dt;
       if (z.chompT <= 0) {
         z.chompT = 0.45; sfx('chomp');
@@ -2804,6 +2894,7 @@ function update(dt) {
         if (p.burn) ignite(hit);
         sfx('firehit');
       } else if (p.kind === 'ice') { hit.slow = 4; hit.burnT = 0; sfx('icehit'); }
+      else if (p.kind === 'jam') { hit.jamT = 4; hit.slow = Math.max(hit.slow, 1.5); sfx('hit'); }
       else sfx('hit');
       const col = p.kind === 'fire' ? ['#ff8a2b', '#ffe36b'] : p.kind === 'ice' ? ['#bfe9ff', '#7fd3ff'] : ['#8fe04a', '#5fa832'];
       for (let i = 0; i < 5; i++) part({ x: p.x, y: p.y, vx: rnd(-140, 40), vy: rnd(-160, 60), grav: 500, life: 0.3, size: rnd(2, 4), color: col[i % 2], shape: p.kind === 'ice' ? 'rect' : 'circle', vr: 10 });
@@ -2823,8 +2914,8 @@ function update(dt) {
       for (const z of S.zombies) {
         if (z.dead || z.under) continue;
         const d = Math.abs(z.x - l.tx);
-        if (z.row === l.row && d < 70) hurtZombie(z, d < 25 ? 150 : 60);
-        else if (Math.abs(z.row - l.row) === 1 && d < 40) hurtZombie(z, 60);
+        if (z.row === l.row && d < 70) hurtZombie(z, d < 25 ? 150 : 60, { lob: true });
+        else if (Math.abs(z.row - l.row) === 1 && d < 40) hurtZombie(z, 60, { lob: true });
       }
       S.fx.push({ type: 'shellboom', x: l.tx, y: y + 10, t: 0, dur: 0.5 });
       creamSplash(l.tx, y + 10, 90);
@@ -2839,7 +2930,7 @@ function update(dt) {
       for (const z of S.zombies) {
         if (z.dead || z.under || z.row !== l.row) continue;
         const d = Math.abs(z.x - l.tx);
-        if (d < 70) { hurtZombie(z, d < 20 ? 80 : 26); z.slow = 4; }
+        if (d < 70) { hurtZombie(z, d < 20 ? 80 : 26, { lob: true }); z.slow = 4; }
       }
       for (let i = 0; i < 12; i++) part({ x: l.tx, y: y - 20, vx: rnd(-160, 160), vy: rnd(-220, -40), grav: 500, life: 0.5, size: rnd(2, 5), color: i % 2 ? '#bfe9ff' : '#6fbf5a', shape: 'rect', vr: 10 });
       for (let i = 0; i < 16; i++) part({ x: l.tx, y: y - 10, vx: rnd(-220, 220), vy: rnd(-260, -40), grav: 520, life: 0.6, size: rnd(3, 6), color: i % 3 ? '#ffc2cf' : '#ffffff', shape: i % 2 ? 'rect' : 'circle', vr: 10 });
@@ -2866,7 +2957,7 @@ function update(dt) {
     const tx = b.z.x, ty = zombieY(b.z) - 60;
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy);
     if (d < 14) {
-      hurtZombie(b.z, 30);
+      hurtZombie(b.z, 30, { lob: true });
       impact('honey', b.x, b.y);
       sfx('hit');
       b.gone = true;
@@ -3050,6 +3141,12 @@ const FACES = {
   z_jelly:    { eyes: 'gloss', mouth: 'w', blush: 1.6 },
   z_frosty:   { eyes: 'snow',  mouth: 'o' },
   marshmallow:  { eyes: 'closed', mouth: 'w', blush: 1.6 },
+  candle:       { eyes: 'heart', mouth: 'w' },
+  jamsling:     { eyes: 'wink', mouth: 'tongue' },
+  forktrap:     { eyes: 'dot', mouth: 'grin', brows: 'angry' },
+  z_umbrella:   { eyes: 'closed', mouth: 'w' },
+  z_glutton:    { eyes: 'heart', mouth: 'drool' },
+  z_bun:        { eyes: 'half', mouth: 'cat', blush: 1.6 },
   bubbletea:    { eyes: 'sparkle', mouth: 'cat' },
   cookiecutter: { eyes: 'focus', mouth: 'grin' },
 };
@@ -3472,6 +3569,54 @@ function drawPlant(type, x, y, t, p) {
       cuteFace(x, y - 30 + lift, 0.78, 1, p && p.recoil > 0 ? 'open' : 'smile');
       break;
     }
+    case 'candle': {
+      // 生日蜡烛：纸杯蛋糕上插一根条纹蜡烛，火苗一闪一闪
+      shadow(x, y + 2, 22);
+      const fl = 1 + Math.sin(t * 17 + x) * 0.12;
+      const gl = g.createRadialGradient(x, y - 62, 2, x, y - 62, 34);
+      gl.addColorStop(0, 'rgba(255,230,140,.55)'); gl.addColorStop(1, 'rgba(255,230,140,0)');
+      g.fillStyle = gl; g.beginPath(); g.arc(x, y - 62, 34, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(x - 19, y - 24); g.lineTo(x + 19, y - 24); g.lineTo(x + 14, y - 2); g.lineTo(x - 14, y - 2); g.closePath();
+      g.fillStyle = '#ffb3cf'; g.fill(); g.strokeStyle = '#d77a93'; g.lineWidth = 2; g.stroke();
+      for (let i = -2; i <= 2; i++) line(x + i * 6, y - 22, x + i * 4.6, y - 4, 'rgba(215,122,147,.45)', 1.2);
+      ell(x, y - 27, 22, 10, '#fffaf6', '#e8c0cc', 2);
+      ell(x - 9, y - 30, 4, 2, 'rgba(255,255,255,.9)');
+      rr(x - 4, y - 56, 8, 28, 3); g.fillStyle = '#bfe9ff'; g.fill(); g.strokeStyle = '#5fa8d8'; g.lineWidth = 1.5; g.stroke();
+      for (let i = 0; i < 3; i++) line(x - 4, y - 50 + i * 8, x + 4, y - 54 + i * 8, '#ff8fb5', 2);
+      line(x, y - 56, x, y - 60, '#5a4a52', 1.5);
+      ell(x, y - 66 * 1, 5 * fl, 8 * fl, '#ffc94a'); ell(x, y - 64, 2.6, 4.2, '#fff6d0');
+      cuteFace(x, y - 13, 0.62, 1, 'smile');
+      break;
+    }
+    case 'jamsling': {
+      // 果酱弹弓：蓝莓果酱罐上绑一把小弹弓
+      shadow(x, y + 2, 22);
+      const pull = p && p.recoil > 0 ? 6 : 0;
+      line(x - 2, y - 44, x - 12, y - 64, '#a8764e', 4); line(x + 2, y - 44, x + 12, y - 64, '#a8764e', 4);
+      line(x - 12, y - 62, x - pull, y - 52 + pull * 0.3, '#ff8fb5', 2); line(x + 12, y - 62, x - pull, y - 52 + pull * 0.3, '#ff8fb5', 2);
+      if (!pull) ell(x, y - 53, 4, 3.5, '#8a6ad0');
+      rr(x - 19, y - 44, 38, 44, 10); g.fillStyle = '#8a6ad0'; g.fill(); g.strokeStyle = '#5a3a9a'; g.lineWidth = 2.5; g.stroke();
+      rr(x - 21, y - 48, 42, 9, 4); g.fillStyle = '#fffaf6'; g.fill(); g.strokeStyle = '#d9c9e8'; g.lineWidth = 1.5; g.stroke();
+      for (let i = 0; i < 5; i++) ell(x - 16 + i * 8, y - 39, 2.4, 2.4, i % 2 ? '#ff9ec0' : '#fffaf6');
+      rr(x - 13, y - 30, 26, 18, 5); g.fillStyle = '#fffaf0'; g.fill();
+      ell(x - 12, y - 36, 3, 6, 'rgba(255,255,255,.35)');
+      cuteFace(x, y - 21, 0.62, 1, p && p.recoil > 0 ? 'open' : 'smile');
+      break;
+    }
+    case 'forktrap': {
+      // 蛋糕叉：地上一小块蛋糕，三把叉子齿朝上
+      ell(x, y - 2, 30, 10, '#f2c98a', '#c9904a', 2);
+      ell(x, y - 5, 24, 6, '#fff3e0');
+      const pop = p && p.recoil > 0 ? -5 : 0;
+      for (const dx of [-16, 0, 16]) {
+        const fy = y - 8 + pop - (dx ? 0 : 4);
+        line(x + dx, fy, x + dx, fy - 14, '#a9b8c6', 3);
+        for (const tx of [-3, 0, 3]) line(x + dx + tx, fy - 14, x + dx + tx, fy - 22, '#c9d6e3', 1.8);
+        line(x + dx - 3.5, fy - 14, x + dx + 3.5, fy - 14, '#a9b8c6', 2);
+      }
+      cuteFace(x, y - 3, 0.5, 1, p && p.recoil > 0 ? 'open' : 'smile');
+      break;
+    }
     case 'taffytrap': {
       // 麦芽糖粘粘：地上一摊亮晶晶的糖
       g.beginPath(); g.ellipse(x, y - 2, 32, 11, 0, 0, Math.PI * 2);
@@ -3704,7 +3849,7 @@ function drawZombie(z, ox, oy) {
   // 往右走的团子左右翻转
   if (z.dir === 1) { g.translate(x, 0); g.scale(-1, 1); g.translate(-x, 0); }
   // 面包熊特别大，小团子特别小
-  const zs = z.type === 'garg' ? 1.7 : z.type === 'imp' ? 0.65 : z.type === 'mini' ? 0.7 : z.type === 'mochi2' ? 1.18 : 1;
+  const zs = z.type === 'garg' ? 1.7 : z.type === 'imp' ? 0.65 : z.type === 'mini' ? 0.7 : z.type === 'mochi2' ? 1.18 : z.type === 'glutton' ? 1.15 : 1;
   // 隐身的躲猫猫团子只剩淡淡的影子
   if (z.hid && !z.dead) g.globalAlpha *= 0.28 + Math.abs(Math.sin(S.t * 3)) * 0.12;
   if (zs !== 1) { g.translate(x, y); g.scale(zs, zs); g.translate(-x, -y); }
@@ -3753,6 +3898,23 @@ function drawZombie(z, ox, oy) {
     g.beginPath(); g.moveTo(x - 12, by - ry + 6); g.lineTo(x - 10, by - ry - 6); g.lineTo(x + 10, by - ry - 6); g.lineTo(x + 12, by - ry + 6); g.closePath();
     g.fillStyle = '#fffaf6'; g.fill(); g.strokeStyle = '#e3b9a8'; g.lineWidth = 1.5; g.stroke();
     g.fillStyle = '#ff6b8a'; g.fillRect(x - 1.5, by - ry - 4, 3, 8); g.fillRect(x - 4, by - ry - 1.5, 8, 3);
+  }
+  // 大胃王：脖子上的小餐巾
+  if (z.type === 'glutton' && !z.dead) {
+    g.beginPath(); g.moveTo(x - 17, by + 13); g.lineTo(x + 7, by + 13); g.lineTo(x - 5, by + 26); g.closePath();
+    g.fillStyle = '#fffaf6'; g.fill(); g.strokeStyle = '#e3b9a8'; g.lineWidth = 1.5; g.stroke();
+    ell(x - 9, by + 16, 1.6, 1.6, '#ff9ec0'); ell(x - 1, by + 16, 1.6, 1.6, '#ff9ec0'); ell(x - 5, by + 21, 1.6, 1.6, '#ff9ec0');
+  }
+  // 热包子：头顶的包子褶 + 一直冒热气
+  if (z.type === 'bun' && !z.dead) {
+    for (let i = -2; i <= 2; i++) line(x + i * 4, by - ry + 4, x + i * 1.6, by - ry - 3, '#e8c9a8', 1.6);
+    ell(x, by - ry - 3, 3, 2.2, '#e8c9a8');
+    for (let i = 0; i < 2; i++) { const k2 = (S.t * 0.8 + i * 0.5) % 1; g.globalAlpha *= 1; ell(x - 4 + i * 8 + Math.sin(S.t * 3 + i) * 2, by - ry - 10 - k2 * 18, 3 + k2 * 2, 4 + k2 * 2, `rgba(255,255,255,${0.75 * (1 - k2)})`); }
+  }
+  // 果酱：沾上果酱的团子头上糊着紫色果酱
+  if (z.jamT > 0 && !z.dead) {
+    g.beginPath(); g.ellipse(x - 4, by - ry * 0.55, rx * 0.7, ry * 0.32, 0, Math.PI, Math.PI * 2); g.fillStyle = 'rgba(138,106,208,.85)'; g.fill();
+    ell(x - 14, by - ry * 0.45, 3, 5, 'rgba(138,106,208,.85)'); ell(x + 2, by - ry * 0.42, 2.5, 4, 'rgba(138,106,208,.85)');
   }
   // 偷糖团子：背上的布袋（装着方糖）
   if (z.type === 'thief' && !z.dead) {
@@ -3826,6 +3988,16 @@ function drawZombie(z, ox, oy) {
     g.beginPath(); g.arc(x, hy + 2, 15, Math.PI * 1.05, Math.PI * 1.95); g.closePath();
     g.fillStyle = '#ffd56a'; g.fill(); g.strokeStyle = '#c9902a'; g.lineWidth = 2; g.stroke();
     ell(x - 12, hy - 4, 4, 3.5, '#fffaf0', '#c9902a', 1.2);
+  }
+  // 雨伞团子：条纹小伞（伞坏了就收掉）
+  if (z.type === 'umbrella' && (z.umb === undefined || z.umb > 0) && !z.dead) {
+    const uy = by - ry - 8;
+    line(x + 6, by - 4, x + 2, uy, '#a8764e', 2.5);
+    g.beginPath(); g.arc(x + 2, uy, 26, Math.PI, Math.PI * 2); g.closePath();
+    g.fillStyle = '#fffaf6'; g.fill();
+    g.save(); g.clip(); for (let i = 0; i < 6; i += 2) { g.beginPath(); g.moveTo(x + 2, uy); g.arc(x + 2, uy, 26, Math.PI + i * Math.PI / 6, Math.PI + (i + 1) * Math.PI / 6); g.closePath(); g.fillStyle = '#ff9ec0'; g.fill(); } g.restore();
+    g.beginPath(); g.arc(x + 2, uy, 26, Math.PI, Math.PI * 2); g.strokeStyle = '#d77a93'; g.lineWidth = 2; g.stroke();
+    ell(x + 2, uy - 27, 2.5, 2.5, '#d77a93');
   }
   // 筷子：平时斜扛着，跳的时候竖着撑地
   if (z.pole && !z.dead) {
@@ -4052,6 +4224,40 @@ function paintBoard(sc, x0, y0, cols, rows, cw, ch, t, scale = 1) {
       }
       break;
     }
+    case 'waves':
+      // 小浪花：一道道波纹慢慢往右荡
+      g.strokeStyle = sc.decoColor; g.lineWidth = 1.6 * scale;
+      for (let i = 0; i < n * 0.22; i++) {
+        const gx = x0 + ((((i * 211) + t * 8 * scale) % w) + w) % w, gy = y0 + ((i * 149) % h), r0 = 7 * scale;
+        g.beginPath(); g.moveTo(gx - r0 * 2, gy);
+        g.quadraticCurveTo(gx - r0 * 1.5, gy - r0 * 0.8, gx - r0, gy); g.quadraticCurveTo(gx - r0 * 0.5, gy + r0 * 0.8, gx, gy);
+        g.quadraticCurveTo(gx + r0 * 0.5, gy - r0 * 0.8, gx + r0, gy); g.stroke();
+      }
+      break;
+    case 'leaves':
+      // 茶叶慢慢飘落
+      for (let i = 0; i < n * 0.35; i++) {
+        const sp = (8 + (i % 3) * 4) * scale;
+        const gx = x0 + ((((i * 173) + Math.sin(t * 0.7 + i) * 12 * scale) % w) + w) % w;
+        const gy = y0 + (((i * 131) + t * sp) % h);
+        g.save(); g.translate(gx, gy); g.rotate(Math.sin(t + i) * 0.8 + i);
+        g.beginPath(); g.ellipse(0, 0, 4.2 * scale, 1.9 * scale, 0, 0, Math.PI * 2); g.fillStyle = sc.decoColor; g.globalAlpha = 0.7; g.fill();
+        line(-3.6 * scale, 0, 3.6 * scale, 0, 'rgba(255,255,255,.6)', 0.6 * scale);
+        g.restore();
+      }
+      break;
+    case 'clouds':
+      // 棉花糖云：几朵白云慢慢飘过
+      for (let i = 0; i < Math.max(4, n * 0.1); i++) {
+        const gx = x0 + ((((i * 263) + t * (6 + i % 3 * 3) * scale) % (w + 60 * scale)) + w + 60 * scale) % (w + 60 * scale) - 30 * scale;
+        const gy = y0 + ((i * 157) % h), r0 = (9 + (i % 3) * 3) * scale;
+        g.globalAlpha = 0.85;
+        const sh = 'rgba(170,160,235,.35)', o = 1.5 * scale;
+        ell(gx, gy + o, r0 * 1.6, r0 * 0.8, sh); ell(gx - r0 * 0.7, gy - r0 * 0.3 + o, r0 * 0.8, r0 * 0.7, sh); ell(gx + r0 * 0.5, gy - r0 * 0.5 + o, r0, r0 * 0.85, sh);
+        ell(gx, gy, r0 * 1.6, r0 * 0.8, sc.decoColor); ell(gx - r0 * 0.7, gy - r0 * 0.3, r0 * 0.8, r0 * 0.7, sc.decoColor); ell(gx + r0 * 0.5, gy - r0 * 0.5, r0, r0 * 0.85, sc.decoColor);
+        g.globalAlpha = 1;
+      }
+      break;
     case 'petals':
       // 樱花花瓣慢慢飘落
       for (let i = 0; i < n * 0.45; i++) {
@@ -4474,6 +4680,11 @@ function draw() {
       g.quadraticCurveTo(p.x, p.y - 10, p.x - 8, p.y); g.quadraticCurveTo(p.x, p.y + 10, p.x + 10, p.y);
       g.fillStyle = '#6fd6f2'; g.fill(); g.strokeStyle = '#1f7fa6'; g.lineWidth = 1.5; g.stroke();
       ell(p.x - 1, p.y - 2, 2.5, 1.8, '#fff');
+    } else if (p.kind === 'jam') {
+      ell(p.x - 10, p.y, 10, 4, 'rgba(138,106,208,.35)');
+      g.beginPath(); g.moveTo(p.x + 9, p.y); g.quadraticCurveTo(p.x + 4, p.y - 10, p.x - 6, p.y - 6); g.quadraticCurveTo(p.x - 11, p.y, p.x - 6, p.y + 6); g.quadraticCurveTo(p.x + 4, p.y + 10, p.x + 9, p.y); g.closePath();
+      g.fillStyle = '#8a6ad0'; g.fill(); g.strokeStyle = '#5a3a9a'; g.lineWidth = 1.5; g.stroke();
+      ell(p.x - 1, p.y - 3, 2.5, 1.6, 'rgba(255,255,255,.7)');
     } else {
       if (!p.c) p.c = ['#ff9ec0', '#7fd3ff', '#ffe36b', '#9be07a', '#d79bff'][Math.floor(Math.random() * 5)];
       ell(p.x - 10, p.y, 10, 3.5, 'rgba(255,200,220,.4)');
@@ -4905,7 +5116,7 @@ function advCfg(i) {
 }
 function miniCfg(m) { return makeCfg(Object.assign({ mode: 'mini', id: m.id, label: `小游戏：${m.name}`, back: showMinigames, plants: m.cfg.conveyor ? [] : PICKABLE.slice() }, m.cfg)); }
 function chalCfg(c) { return makeCfg(Object.assign({ mode: 'challenge', id: c.id, label: `挑战：${c.name}`, back: showChallenges, plants: PICKABLE.slice() }, c.cfg)); }
-function endlessCfg() { return makeCfg({ mode: 'endless', label: '无尽模式', back: showModes, pool: [...ALL_POOL, ...NEW_Z], waves: Infinity, flagEvery: 10, base: 1, grow: 0.6, startSun: 300, plants: PICKABLE.slice() }); }
+function endlessCfg() { return makeCfg({ mode: 'endless', label: '无尽模式', back: showModes, pool: [...ALL_POOL, ...NEW_Z, ...NEW_Z2], waves: Infinity, flagEvery: 10, base: 1, grow: 0.6, startSun: 300, plants: PICKABLE.slice() }); }
 // 甜品盲盒：无尽模式，开局 400 方糖，每 10 波一次旗帜波
 function luckyCfg() { return makeCfg({ mode: 'lucky', label: '甜品盲盒', back: showMenu, pool: ALL_POOL, waves: Infinity, flagEvery: 10, base: 0.8, grow: 0.55, startSun: 400, diff: 1.3, hpMul: 1.15, plants: ['luckybox', 'goldbox'] }); }
 
@@ -6297,7 +6508,7 @@ if (document.fonts && document.fonts.load) document.fonts.load(`20px ${FONT}`).t
 requestAnimationFrame(frame);
 
 window.__pvz = { get S() { return S; }, get CFG() { return CFG; }, update, startGame, makePlant, spawnZombie, hurtZombie, canReplace, PLANTS, ZDEF, draw, startFlow, advCfg, chalCfg, endlessCfg, luckyCfg, miniCfg, MINIGAMES, rollBox, showMenu, showLevels, showAlmanac, save: () => save, LEVELS, CHAPTERS, chapterStars,
-  doGacha, pullOnce, grantCard, showGacha, showAlbum, showShop, showDaily, showSettings, showCard, showModes, useItem, renderTray, ensureDaily, battleRewards, cardTier, BOND, PITY, drawIcon, iconCanvas, openShop, SCENES, NEWBIE_PACKS, DAILY_PACKS, grantAll, gachaPay, openShare, decodeShare, encodeShare, friendCfg, openFriend, showFriendEntry, gameOver, checkShareHash, setPaused };
+  doGacha, pullOnce, grantCard, showGacha, showAlbum, showShop, showDaily, showSettings, showCard, showModes, useItem, renderTray, ensureDaily, battleRewards, cardTier, BOND, PITY, drawIcon, iconCanvas, openShop, SCENES, NEWBIE_PACKS, DAILY_PACKS, grantAll, gachaPay, openShare, decodeShare, encodeShare, friendCfg, openFriend, showFriendEntry, gameOver, checkShareHash, setPaused, showGuide, showRules, showCardHelp, showChallenges, showMinigames, CHALLENGES, PICKABLE, showGemInfo, showGot };
 })();
 </script>
 <script>

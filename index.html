@@ -783,8 +783,8 @@ body{margin:0}
 (() => {
 'use strict';
 const W = 920, H = 500, LX = 110, TOP = 40, CW = 80, CH = 90, ROWS = 5, COLS = 9, MAX_SLOTS = 6, INTRO = 2.4;
-// 版本号：打包时 build.py 会把 2026.11.29-2052·50a4bd 换成真实版本（日期 + 内容指纹）
-const BUILD = '2026.11.29-2052·50a4bd';
+// 版本号：打包时 build.py 会把 2026.11.29-2125·f7f1e9 换成真实版本（日期 + 内容指纹）
+const BUILD = '2026.11.29-2125·f7f1e9';
 const BUILD_LABEL = BUILD.startsWith('__') ? '开发版' : BUILD;
 const FONT = '"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB",sans-serif';
 const cv = document.getElementById('game');
@@ -1099,7 +1099,7 @@ const IMG = {
 const CARDABLE = new Set(PLANT_ORDER);
 const TIER_NAME = { flash: '闪卡', gold: '金卡' };
 // ↓↓ 数值都集中在这里，调整时只改这几行 ↓↓
-const BOND = { flash: 1000, gold: 4000 };         // 累计"参与喂饱"多少只团子，送这位小伙伴的闪卡 / 金卡
+const BOND = { flash: 3000, gold: 10000 };         // 累计"参与喂饱"多少只团子，送这位小伙伴的闪卡 / 金卡
 // 冒险难度加成：count 是每波团子数量的倍率，hp 是团子血量的倍率。前 3 关是教学不加，4～6 关加一点，之后全额
 const ADV_HARD = [{ upto: 3, count: 1, hp: 1 }, { upto: 6, count: 1.12, hp: 1.06 }, { upto: Infinity, count: 1.25, hp: 1.15 }];
 const advHard = i => ADV_HARD.find(h => i < h.upto);

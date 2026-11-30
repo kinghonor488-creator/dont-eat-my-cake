@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>团子别偷吃蛋糕</title>
+<title>糯米团子来偷蛋糕啦</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
@@ -745,7 +745,7 @@ button{font:inherit;color:inherit}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="团子别偷吃蛋糕">
+<meta name="apple-mobile-web-app-title" content="糯米团子来偷蛋糕啦">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
@@ -783,8 +783,8 @@ body{margin:0}
 (() => {
 'use strict';
 const W = 920, H = 500, LX = 110, TOP = 40, CW = 80, CH = 90, ROWS = 5, COLS = 9, MAX_SLOTS = 6, INTRO = 2.4;
-// 版本号：打包时 build.py 会把 2026.11.30-0600·9b66ba 换成真实版本（日期 + 内容指纹）
-const BUILD = '2026.11.30-0600·9b66ba';
+// 版本号：打包时 build.py 会把 2026.11.30-0603·f5e5df 换成真实版本（日期 + 内容指纹）
+const BUILD = '2026.11.30-0603·f5e5df';
 const BUILD_LABEL = BUILD.startsWith('__') ? '开发版' : BUILD;
 const FONT = '"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB",sans-serif';
 const cv = document.getElementById('game');
@@ -5255,9 +5255,9 @@ function friendGoal(o) {
   return `${o.n} 用这套阵容 ${starText(o.s)} 通关了 ${LEVELS[o.idx].id}，拿到 ${o.s} 颗星就算赢！`;
 }
 function shareText(o) {
-  if (o.t === 'p') return `我在《团子别偷吃蛋糕》摆了一个 ${o.l} 的残局，不能再种小伙伴，你能守住吗？`;
-  if (o.l === 'E') return `我在《团子别偷吃蛋糕》无尽模式撑到了第 ${o.w} 波，用同样的阵容你能超过我吗？`;
-  return `我在《团子别偷吃蛋糕》用这套阵容 ${starText(o.s)} 通关了冒险 ${o.l}，你也来试试！`;
+  if (o.t === 'p') return `我在《糯米团子来偷蛋糕啦》摆了一个 ${o.l} 的残局，不能再种小伙伴，你能守住吗？`;
+  if (o.l === 'E') return `我在《糯米团子来偷蛋糕啦》无尽模式撑到了第 ${o.w} 波，用同样的阵容你能超过我吗？`;
+  return `我在《糯米团子来偷蛋糕啦》用这套阵容 ${starText(o.s)} 通关了冒险 ${o.l}，你也来试试！`;
 }
 // 战绩图：720×920 的分享卡片
 function drawShareCard(o) {
@@ -5271,7 +5271,7 @@ function drawShareCard(o) {
   rrect(36, 36, 648, 848, 40); x.fillStyle = '#fffaf4'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#f39ab5'; x.stroke();
   x.textAlign = 'center'; x.textBaseline = 'middle';
   const txt = (t, y, size, color, max = 600) => { let sz = size; x.font = `${sz}px ${FONT}`; while (x.measureText(t).width > max && sz > 14) { sz -= 2; x.font = `${sz}px ${FONT}`; } x.fillStyle = color; x.fillText(t, 360, y); };
-  txt('团子别偷吃蛋糕', 112, 56, '#e0678f');
+  txt('糯米团子来偷蛋糕啦', 112, 56, '#e0678f');
   const tag = o.t === 'p' ? '残局挑战' : '好友挑战';
   x.font = `28px ${FONT}`; const tw = x.measureText(tag).width + 48;
   rrect(360 - tw / 2, 158, tw, 50, 25); x.fillStyle = o.t === 'p' ? '#b69cf0' : '#f47aa3'; x.fill();
@@ -5344,7 +5344,7 @@ function openShare(o) {
         el('p', {}, o.t === 'p' ? '朋友会从第 1 波开始，用你现在摆好的阵守这一关，而且不能再种新的小伙伴。' : '朋友点开链接，就能用同样的关卡和阵容开局，打完会和你的成绩比一比。'),
         nickIn, linkBox,
         el('div', { class: 'btnrow' },
-          navigator.share ? btn('分享链接', () => { navigator.share({ title: '团子别偷吃蛋糕', text: shareText(o), url }).catch(() => {}); }) : null,
+          navigator.share ? btn('分享链接', () => { navigator.share({ title: '糯米团子来偷蛋糕啦', text: shareText(o), url }).catch(() => {}); }) : null,
           btn('复制链接', () => copyText(shareText(o) + ' ' + url), navigator.share ? 'alt' : ''),
           btn('保存图片', () => { const a = el('a', { href: img.src, download: 'cake-challenge.png' }); document.body.append(a); a.click(); a.remove(); toast('手机上也可以长按图片保存'); }, 'alt')),
         el('p', { class: 'muted' }, '小提示：先保存图片，再把链接一起发过去，朋友更容易点开。')))), 'wide');
@@ -5781,7 +5781,7 @@ function showMenu() {
     el('div', { class: 'topbar' }, dailyBar, el('div', { class: 'grow' }), ...walletPills(),
       el('button', { class: 'rbtn', 'aria-label': '设置', onclick: () => { sfx('select'); showSettings(); } }, icon('gear'))),
     el('div', { class: 'hub-main' },
-      el('div', { class: 'hub-logo' }, el('div', { class: 'logo2' }, '团子别偷吃', el('br'), el('em', {}, '蛋糕！')), el('div', { class: 'hub-sub' }, '甜品店保卫战 · 原创塔防'), stall),
+      el('div', { class: 'hub-logo' }, el('div', { class: 'logo2' }, '糯米团子', el('br'), el('em', {}, '来偷蛋糕啦！')), el('div', { class: 'hub-sub' }, '甜品店保卫战 · 原创塔防'), stall),
       el('div', { class: 'hub-menu' },
         el('button', { class: 'cta', onclick: () => { sfx('select'); showLevels(); } },
           iconCanvas('plant', allDone ? 'chocolava' : L.reward, 58),
@@ -6107,7 +6107,7 @@ function showSettings() {
   } }, '重置进度');
   let taps = 0;
   const ver = el('p', { class: 'muted', onclick: () => { if (++taps >= 7 && !save.dev) { save.dev = true; persist(); toast('开发者测试模式已打开'); showSettings(); } } },
-    '《团子别偷吃蛋糕》体验版 · 全部角色、关卡和美术都是原创');
+    '《糯米团子来偷蛋糕啦》体验版 · 全部角色、关卡和美术都是原创');
   const verLine = el('p', { style: 'margin:0;font:400 18px/1.2 var(--display);color:#d0567f' }, `当前版本：${BUILD_LABEL}`);
   const dev = save.dev ? el('div', { class: 'btnrow' }, el('span', { class: 'muted' }, '开发者测试（上架前删除）：'),
     btn('+1000 钻石', () => { save.gems += 1000; persist(); refreshWallet(); }, 'small gem'),

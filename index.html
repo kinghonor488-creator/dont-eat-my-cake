@@ -783,8 +783,8 @@ body{margin:0}
 (() => {
 'use strict';
 const W = 920, H = 500, LX = 110, TOP = 40, CW = 80, CH = 90, ROWS = 5, COLS = 9, MAX_SLOTS = 6, INTRO = 2.4;
-// 版本号：打包时 build.py 会把 2026.11.27-0510·94f9f9 换成真实版本（日期 + 内容指纹）
-const BUILD = '2026.11.27-0510·94f9f9';
+// 版本号：打包时 build.py 会把 2026.11.29-2052·50a4bd 换成真实版本（日期 + 内容指纹）
+const BUILD = '2026.11.29-2052·50a4bd';
 const BUILD_LABEL = BUILD.startsWith('__') ? '开发版' : BUILD;
 const FONT = '"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB",sans-serif';
 const cv = document.getElementById('game');
@@ -1099,7 +1099,10 @@ const IMG = {
 const CARDABLE = new Set(PLANT_ORDER);
 const TIER_NAME = { flash: '闪卡', gold: '金卡' };
 // ↓↓ 数值都集中在这里，调整时只改这几行 ↓↓
-const BOND = { flash: 300, gold: 1500 };          // 累计"参与喂饱"多少只团子，送这位小伙伴的闪卡 / 金卡
+const BOND = { flash: 1000, gold: 4000 };         // 累计"参与喂饱"多少只团子，送这位小伙伴的闪卡 / 金卡
+// 冒险难度加成：count 是每波团子数量的倍率，hp 是团子血量的倍率。前 3 关是教学不加，4～6 关加一点，之后全额
+const ADV_HARD = [{ upto: 3, count: 1, hp: 1 }, { upto: 6, count: 1.12, hp: 1.06 }, { upto: Infinity, count: 1.25, hp: 1.15 }];
+const advHard = i => ADV_HARD.find(h => i < h.upto);
 const CARD_BONUS = { flash: 1.1, gold: 1.2 };     // 拥有闪卡 / 金卡：攻击伤害、方糖产出速度、耐久的倍率（两张都有按金卡算）
 const GACHA_COST = { one: 100, ten: 900 };        // 扭蛋价格（金币）；每天第一次单抽免费
 const PITY = { flash: 10, gold: 80 };             // 保底：10 次内必出闪卡或金卡；80 次内必出金卡
@@ -1152,8 +1155,6 @@ const GEM_GOODS = [
   { id: 'g_guard', name: '守护礼包', desc: '爱心蛋糕×3 机器人充电×2 奶油大炮×2', price: 120, give: { heal: 3, robot: 2, bomb: 2 } },
   { id: 'g_ticket', name: '扭蛋券 ×10', desc: '可以直接扭 10 次（和 900 金币十连一样）', price: 90, give: { ticket: 10 } },
 ];
-// 充值档位：体验版不接支付，点了只弹说明
-const TOPUP = [{ rmb: 6, gems: 60 }, { rmb: 30, gems: 300, bonus: 30 }, { rmb: 68, gems: 680, bonus: 80 }, { rmb: 128, gems: 1280, bonus: 200 }, { rmb: 328, gems: 3280, bonus: 600 }, { rmb: 648, gems: 6480, bonus: 1500 }];
 // ↑↑ 数值区结束 ↑↑
 
 // ↓↓ 礼包和场景的数值 ↓↓
@@ -4819,7 +4820,7 @@ modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 function walletPills() {
   return [
     el('button', { class: 'pill coin', 'aria-label': `金币 ${save.coins}，去商店换金币`, onclick: () => { sfx('select'); openShop('exchange'); } }, el('i', { class: 'ico coin' }), el('b', {}, fmt(save.coins)), el('span', { class: 'plus' }, '+')),
-    el('button', { class: 'pill gem', 'aria-label': `钻石 ${save.gems}，去商店`, onclick: () => { sfx('select'); openShop('topup'); } }, el('i', { class: 'ico gem' }), el('b', {}, fmt(save.gems)), el('span', { class: 'plus' }, '+')),
+    el('button', { class: 'pill gem', 'aria-label': `钻石 ${save.gems}，看看钻石怎么拿`, onclick: () => { sfx('select'); showGemInfo(); } }, el('i', { class: 'ico gem' }), el('b', {}, fmt(save.gems)), el('span', { class: 'plus' }, '?')),
   ];
 }
 function refreshWallet() {
@@ -4899,7 +4900,7 @@ function showStarter() {
 function advCfg(i) {
   const L = LEVELS[i];
   return makeCfg({ mode: 'adventure', idx: i, label: `冒险 ${L.id}`, back: () => showLevels(L.chapter || 1), pool: L.pool, waves: L.waves, flags: L.flags, base: L.base, grow: L.grow,
-    startSun: L.startSun || 150, diff: L.diff || 1.3, hpMul: L.hpMul || 1.1, night: L.night, fog: L.fog, graves: L.graves, conveyor: L.conveyor,
+    startSun: L.startSun || 150, diff: (L.diff || 1.3) * advHard(i).count, hpMul: (L.hpMul || 1.1) * advHard(i).hp, night: L.night, fog: L.fog, graves: L.graves, conveyor: L.conveyor,
     plants: L.conveyor ? [] : unlockedPlants() });
 }
 function miniCfg(m) { return makeCfg(Object.assign({ mode: 'mini', id: m.id, label: `小游戏：${m.name}`, back: showMinigames, plants: m.cfg.conveyor ? [] : PICKABLE.slice() }, m.cfg)); }
@@ -5466,7 +5467,7 @@ function showRules() {
       el('li', {}, `用钻石自选：闪卡 ${GEM_CARD.flash} 钻石，金卡 ${GEM_CARD.gold} 钻石。`)),
     el('h3', {}, '理性消费'), el('ul', {},
       el('li', {}, '金币和钻石只能在游戏里使用，不能兑换成现金。'),
-      el('li', {}, '体验版暂未开放充值。正式开放后会接入平台官方支付，并按国家规定限制未成年人充值。'))));
+      el('li', {}, '游戏里没有充值，钻石全部靠玩游戏免费获得。'))));
 }
 function showGachaLog() {
   const two = n => String(n).padStart(2, '0');
@@ -5480,14 +5481,17 @@ function showGachaLog() {
 }
 
 /* ---------- 甜品商店 ---------- */
-function showTopupInfo(t) {
+// 钻石怎么拿：游戏里没有充值，钻石全部靠玩免费获得
+function showGemInfo() {
   openModal(el('div', { class: 'rules' },
-    el('h2', {}, `¥${t.rmb} · ${t.gems} 钻石${t.bonus ? ` + 送 ${t.bonus}` : ''}`),
-    el('p', {}, '体验版暂时没有开放充值，不会产生任何费用。'),
+    el('h2', {}, '钻石怎么拿'),
+    el('p', {}, '游戏里没有充值，钻石全部靠玩游戏免费获得：'),
     el('ul', {},
-      el('li', {}, '正式上线后，充值会通过应用商店或小程序平台的官方支付完成。'),
-      el('li', {}, '会按国家规定对未成年人设置充值限额，并提供消费记录查询。'),
-      el('li', {}, `现在可以免费拿钻石：每日任务全部完成送 ${DAILY_BONUS_GEMS}、每关第一次通关送 20、每个成就送 ${ACH_GEMS}。`))), 'narrow');
+      el('li', {}, `每日任务全部完成送 ${DAILY_BONUS_GEMS} 钻石`),
+      el('li', {}, '每关第一次通关送 20 钻石，章节星星宝箱里也有'),
+      el('li', {}, `每个成就送 ${ACH_GEMS} 钻石`),
+      el('li', {}, '扭蛋抽到重复的卡会换成钻石')),
+    el('div', { class: 'btnrow', style: 'justify-content:center' }, btn('去用钻石', () => { closeModal(); openShop('gems'); }))), 'narrow');
 }
 
 /* ---------- 第二轮：页面记录、商店、礼包、场景、关卡总览 ---------- */
@@ -5758,7 +5762,7 @@ function showGacha() {
 }
 
 /* ---------- 甜品商店：左边分类，右边商品 ---------- */
-const SHOP_TABS = [['deal', '特惠礼包'], ['gems', '钻石礼包'], ['coins', '金币小铺'], ['scene', '战斗场景'], ['exchange', '钻石换金币'], ['topup', '充值钻石']];
+const SHOP_TABS = [['deal', '特惠礼包'], ['gems', '钻石礼包'], ['coins', '金币小铺'], ['scene', '战斗场景'], ['exchange', '钻石换金币']];
 function goodEl(vis, name, sub, priceCls, priceKids, fn, tag) {
   return el('button', { class: 'good', onclick: () => { sfx('select'); fn(); } },
     vis, el('b', {}, name), el('small', {}, sub), el('span', { class: 'price ' + priceCls }, ...[].concat(priceKids)), tag ? el('span', { class: 'tagx' }, tag) : null);
@@ -5811,6 +5815,7 @@ function sceneCard(k, after) {
   return el('div', { class: 'scard' + (on ? ' on' : '') }, pv, el('div', { class: 'row' }, el('b', {}, sc.name), act), el('div', { class: 'muted' }, sc.desc));
 }
 function showShop(tab = 'deal') {
+  if (!SHOP_TABS.some(x => x[0] === tab)) tab = 'deal';
   const back = () => { const b = shopBack || showMenu; shopBack = null; b(); };
   const rail = el('div', { class: 'srail' }, el('img', { src: IMG.stall, alt: '', draggable: 'false' }),
     ...SHOP_TABS.map(([id, name]) => el('button', { class: 'stab' + (tab === id ? ' on' : ''), onclick: () => { sfx('select'); showShop(id); } },
@@ -5835,11 +5840,7 @@ function showShop(tab = 'deal') {
   } else if (tab === 'exchange') {
     body.push(head('钻石换金币'), el('div', { class: 'goods' }, ...EXCHANGE.map(e => goodEl(icon('coin'), `${e.coins} 金币`, e.tag || '扭蛋要用金币', 'gp', [icon('gem'), String(e.gems)],
       () => confirmSpend(`用 ${e.gems} 钻石换 ${e.coins} 金币？`, 'gems', e.gems, () => { save.coins += e.coins; persist(); refreshWallet(); sfx('sun'); showGot(`${e.coins} 金币`, { coins: e.coins }, () => showShop('exchange')); }), e.tag ? '划算' : null))));
-  } else {
-    body.push(head('充值钻石', el('span', { class: 'cdown' }, '体验版暂未开放')),
-      el('div', { class: 'goods' }, ...TOPUP.map((t, i) => goodEl(el('span', { class: 'gemstack' }, ...Array.from({ length: Math.min(3, 1 + Math.floor(i / 2)) }, () => icon('gem'))),
-        `${t.gems} 钻石`, t.bonus ? `再送 ${t.bonus} 钻石` : '小小心意', '', `¥${t.rmb}`, () => showTopupInfo(t), t.bonus ? `+${t.bonus}` : null))),
-      el('p', { class: 'muted', style: 'color:#fff;text-shadow:0 1px 2px #c2607e' }, `现在可以免费拿钻石：每日任务全部完成送 ${DAILY_BONUS_GEMS}、每关第一次通关送 20、每个成就送 ${ACH_GEMS}。`));
+
   }
   const self = () => showShop(tab); self.isShop = true;
   openPage(page('甜品商店', back, el('div', { class: 'shop' }, rail, el('div', { class: 'sbody' }, ...body)), { bodyCls: 'flexcol' }), IMG.menu, self);

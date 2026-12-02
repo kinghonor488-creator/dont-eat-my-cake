@@ -783,8 +783,8 @@ body{margin:0}
 (() => {
 'use strict';
 const W = 920, H = 500, LX = 110, TOP = 40, CW = 80, CH = 90, ROWS = 5, COLS = 9, MAX_SLOTS = 6, INTRO = 2.4;
-// 版本号：打包时 build.py 会把 2026.11.30-0603·f5e5df 换成真实版本（日期 + 内容指纹）
-const BUILD = '2026.11.30-0603·f5e5df';
+// 版本号：打包时 build.py 会把 2026.12.02-0122·8f398e 换成真实版本（日期 + 内容指纹）
+const BUILD = '2026.12.02-0122·8f398e';
 const BUILD_LABEL = BUILD.startsWith('__') ? '开发版' : BUILD;
 const FONT = '"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB",sans-serif';
 const cv = document.getElementById('game');
@@ -5479,7 +5479,7 @@ function showAlmanac(tab) {
         const spd = d.speed >= 25 ? '很快' : d.speed >= 18 ? '较快' : '慢';
         detail.append(el('div', { class: 'dtop' }, big, el('div', {}, el('h3', {}, ok ? d.name : '？？？'),
           el('div', { class: 'tag' }, ok ? '团子' : '还没遇到'))),
-          ok ? el('div', { class: 'stat' }, `耐久 ${d.hp + d.armor}${d.armor ? `（护甲 ${d.armor}）` : ''} · 速度${spd}`) : null,
+          ok ? el('div', { class: 'stat' }, `耐久 ${d.hp + d.armor}${d.armor ? `（护甲 ${d.armor}）` : ''} · 速度${spd}`) : '',
           el('div', { class: 'lore' }, ok ? d.lore : '在关卡里遇到它之后，这里会记录它的资料。'));
       }
     };

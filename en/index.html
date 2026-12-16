@@ -863,8 +863,10 @@ window.__startGame = () => {
 'use strict';
 const W = 920, H = 500, LX = 110, TOP = 40, CW = 80, CH = 90, ROWS = 5, COLS = 9, MAX_SLOTS = 6, INTRO = 2.4;
 // 版本号：打包时 build.py 会把 __BUILD__ 换成真实版本（日期 + 内容指纹）
-const BUILD = '2026.12.16-0431·c4a9a7·en';
+const BUILD = '2026.12.16-0816·065840·en';
 const BUILD_LABEL = BUILD.startsWith('__') ? 'dev build' : BUILD;
+// 开发者测试（设置页连点 7 次版本说明）：小程序和平台英文版打包时会改成 false，正式版里打不开
+const DEV_TOOLS = false;
 const FONT = '"Fredoka","Arial Rounded MT Bold",system-ui,sans-serif';
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
@@ -6215,10 +6217,10 @@ function showSettings() {
     save = Object.assign(defaultSave(), keep); persist(); toast('Progress reset'); showMenu();
   } }, 'Reset progress');
   let taps = 0;
-  const ver = el('p', { class: 'muted', onclick: () => { if (++taps >= 7 && !save.dev) { save.dev = true; persist(); toast('Developer test mode on'); showSettings(); } } },
+  const ver = el('p', { class: 'muted', onclick: () => { if (DEV_TOOLS && ++taps >= 7 && !save.dev) { save.dev = true; persist(); toast('Developer test mode on'); showSettings(); } } },
     'Mochi Cake Raid · All characters, levels and art are original');
   const verLine = el('p', { style: 'margin:0;font:400 18px/1.2 var(--display);color:#d0567f' }, `Version: ${BUILD_LABEL}`);
-  const dev = save.dev ? el('div', { class: 'btnrow' }, el('span', { class: 'muted' }, 'Developer test (remove before release):'),
+  const dev = DEV_TOOLS && save.dev ? el('div', { class: 'btnrow' }, el('span', { class: 'muted' }, 'Developer test (remove before release):'),
     btn('+1000 gems', () => { save.gems += 1000; persist(); refreshWallet(); }, 'small gem'),
     btn('+10000 coins', () => { save.coins += 10000; persist(); refreshWallet(); }, 'small gold'),
     btn('Close', () => { save.dev = false; persist(); showSettings(); }, 'small alt')) : null;

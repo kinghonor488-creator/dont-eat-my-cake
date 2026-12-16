@@ -783,8 +783,8 @@ body{margin:0}
 (() => {
 'use strict';
 const W = 920, H = 500, LX = 110, TOP = 40, CW = 80, CH = 90, ROWS = 5, COLS = 9, MAX_SLOTS = 6, INTRO = 2.4;
-// 版本号：打包时 build.py 会把 2026.12.02-0128·8f398e 换成真实版本（日期 + 内容指纹）
-const BUILD = '2026.12.02-0128·8f398e';
+// 版本号：打包时 build.py 会把 2026.12.16-0431·6f44a0 换成真实版本（日期 + 内容指纹）
+const BUILD = '2026.12.16-0431·6f44a0';
 const BUILD_LABEL = BUILD.startsWith('__') ? '开发版' : BUILD;
 const FONT = '"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB",sans-serif';
 const cv = document.getElementById('game');
@@ -2010,32 +2010,39 @@ function findTarget(z) {
 }
 /* ---------- 新手引导（第一次玩 1-1 时出现） ---------- */
 // tap：点画面任意处继续；其余步骤等玩家完成对应操作
+// 新手引导：尽量少读字，一分钟内就让玩家看到开火（card/cell 指要点的卡片和格子 [行, 列]）
 const TUT = [
-  { text: '这是你的方糖，放小伙伴要花方糖。点画面任意处继续', tap: true, target: 'sun' },
-  { text: '点一下上面闪光的「荷包蛋花」卡片', target: 'card' },
-  { text: '再点餐桌上闪光的格子，把它放下', target: 'cell' },
-  { text: '荷包蛋花会掉方糖，点一下闪闪的方糖收起来', target: 'sugar' },
-  { text: '方糖够了就多放荷包蛋花和跳跳糖枪，攒得越多打得越快！点画面继续', tap: true },
-  { text: '团子会从右边来偷吃蛋糕。头顶的小标记是它的特点，每关开始前的「关卡情报」会告诉你该用谁对付它。点画面开始吧！', tap: true },
+  { text: '点一下闪光的「荷包蛋花」卡片', target: 'card', card: 'peaflower' },
+  { text: '再点一下闪光的格子，把它种下', target: 'cell', card: 'peaflower', cell: [2, 0] },
+  { text: '荷包蛋花会产方糖，点一下方糖收起来', target: 'sugar' },
+  { text: '团子来偷蛋糕啦！快点「跳跳糖枪」卡片', target: 'card', card: 'firepea', spawn: true },
+  { text: '放在团子这一排的闪光格子上', target: 'cell', card: 'firepea', cell: [2, 1] },
+  { text: '开火！守住蛋糕，别让团子碰到它', tap: true, auto: 4 },
 ];
 function tutTick(dt) {
   const tut = S.tut;
   tut.t += dt;
   S.nextWaveT += dt;          // 引导期间团子不出发
   const step = TUT[tut.step];
-  if (step.target === 'card' && S.selected === 'peaflower') nextTut();
-  else if (step.target === 'cell' && S.plants.flat().some(Boolean)) {
-    // 放下后马上掉一块方糖给玩家练习收集
-    const r = S.plants.findIndex(row => row.some(Boolean)), c = S.plants[r].findIndex(Boolean);
-    addSun(cellCX(c) + 10, cellCY(r) - 40, cellCY(r) + 10);
+  const has = k => S.plants.some(row => row.some(p => p && p.type === k));
+  if (step.target === 'card' && (S.selected === step.card || has(step.card))) nextTut();
+  else if (step.target === 'cell' && has(step.card)) {
+    // 种下荷包蛋花后马上掉一块方糖给玩家练习收集
+    if (step.card === 'peaflower') {
+      const r = S.plants.findIndex(row => row.some(p => p && p.type === 'peaflower')), c = S.plants[r].findIndex(p => p && p.type === 'peaflower');
+      addSun(cellCX(c) + 10, cellCY(r) - 40, cellCY(r) + 10);
+    }
     nextTut();
   } else if (step.target === 'sugar' && tut.sun) nextTut();
+  else if (step.auto && tut.t >= step.auto) nextTut();
 }
 function nextTut() {
   if (!S.tut) return;
   S.tut.step++; S.tut.t = 0;
   sfx('select');
-  if (S.tut.step >= TUT.length) endTut();
+  if (S.tut.step >= TUT.length) { endTut(); return; }
+  // 这一步开始时从右边来一只团子，让新玩家马上看到开火
+  if (TUT[S.tut.step].spawn) spawnZombie('normal', 2, W + 10);
 }
 function endTut() {
   S.tut = null;
@@ -2043,19 +2050,25 @@ function endTut() {
   tutSkip.hidden = true;
   sunbox.classList.remove('tut-glow');
   for (const k in cardEls) cardEls[k].b.classList.remove('tut-glow');
+  // 引导一结束，第一波团子 6 秒内就出发，不让新玩家干等
+  S.nextWaveT = Math.min(S.nextWaveT, S.t + 6);
 }
 // 画在画布上的引导气泡和闪光提示
 function drawTut() {
   const tut = S.tut, step = TUT[tut.step];
   const pulse = 0.5 + 0.5 * Math.sin(tut.t * 6);
   if (step.target === 'cell') {
-    const x = LX, y = TOP + 2 * CH;
+    const [cr, cc] = step.cell || [2, 0];
+    const x = LX + cc * CW, y = TOP + cr * CH;
     g.fillStyle = `rgba(255,214,90,${0.25 + pulse * 0.3})`; g.fillRect(x, y, CW, CH);
     g.strokeStyle = '#ffb12b'; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, CW - 4, CH - 4);
     bigText('↓', x + CW / 2, y - 14 - pulse * 8, 34, '#ffd56a', '#b04a6e');
   }
   if (step.target === 'sugar') for (const su of S.suns) if (!su.fly) bigText('↓', su.x, su.y - 46 - pulse * 8, 30, '#ffd56a', '#b04a6e');
-  if (step.target === 'card' || step.target === 'sun') bigText('↑', step.target === 'sun' ? 40 : 150, TOP + 26 + pulse * 6, 34, '#ffd56a', '#b04a6e');
+  if (step.target === 'card' || step.target === 'sun') {
+    const [ch, ax, ay] = tutArrow(step);
+    bigText(ch, ax - (ch === '←' ? pulse * 6 : 0), ay + (ch === '↑' ? pulse * 6 : 0), 34, '#ffd56a', '#b04a6e');
+  }
   // 气泡
   const lines = [];
   for (let i = 0; i < step.text.length; i += 24) lines.push(step.text.slice(i, i + 24));
@@ -2065,6 +2078,24 @@ function drawTut() {
   lines.forEach((ln, i) => g.fillText(ln, W / 2, by + 24 + i * 26));
   g.font = `12px ${FONT}`; g.fillStyle = '#c0567a';
   g.fillText(`新手引导 ${tut.step + 1}/${TUT.length}`, bx + 60, by + bh - 10);
+}
+// 引导箭头：按要点的卡片在屏幕上的实际位置指过去（卡片栏在上面就朝上，在左边就朝左；算不出来用老位置）
+function tutArrow(step) {
+  if (step.target === 'card') {
+    try {
+      const el = cardEls[step.card || 'peaflower'] && cardEls[step.card || 'peaflower'].b;
+      if (el && !rotatedMQ.matches) {
+        const r = el.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+        if (r.width && cr.width) {
+          const x = (r.left + r.width / 2 - cr.left) / cr.width * W, y = (r.top + r.height / 2 - cr.top) / cr.height * H;
+          if (r.bottom <= cr.top + 4) return ['↑', Math.max(30, Math.min(W - 30, x)), TOP + 26];
+          if (r.right <= cr.left + 4) return ['←', 40, Math.max(TOP + 20, Math.min(H - 20, y))];
+        }
+      }
+    } catch (e) {}
+    return ['↑', 150, TOP + 26];
+  }
+  return ['↑', 40, TOP + 26];
 }
 function showBanner(text) { S.banner = { text, t: 0 }; sfx('horn'); }
 
@@ -4926,9 +4957,9 @@ let lastUI = {};
 function updateUI() {
   if (S.demo) return;
   if (S.tut) {
-    const tg = TUT[S.tut.step].target;
+    const st = TUT[S.tut.step], tg = st.target;
     sunbox.classList.toggle('tut-glow', tg === 'sun');
-    if (cardEls.peaflower) cardEls.peaflower.b.classList.toggle('tut-glow', tg === 'card');
+    for (const k in cardEls) cardEls[k].b.classList.toggle('tut-glow', tg === 'card' && k === (st.card || 'peaflower'));
   }
   if (lastUI.sun !== S.sun) { sunNum.textContent = S.sun; lastUI.sun = S.sun; }
   if (CFG.conveyor) {
@@ -6310,6 +6341,8 @@ function startGame(cfg, deck) {
   pauseBtn.textContent = '暂停';
   closeOverlay();
   S.tut = cfg.mode === 'adventure' && cfg.idx === 0 && !save.tutorialDone ? { step: 0, t: 0, sun: false } : null;
+  // 新手第一关开局多给方糖：种完荷包蛋花、放完跳跳糖枪，还够再种一朵荷包蛋花
+  if (S.tut) S.sun = Math.max(S.sun, 300);
   tutSkip.hidden = !S.tut;
   wantMusic = 'game'; Sound.music('game');
   requestAnimationFrame(fit);
